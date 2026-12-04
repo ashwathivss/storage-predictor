@@ -1,40 +1,39 @@
-import logging
+import numpy as np
 import pandas as pd
-from prophet import Prophet
-
-logging.getLogger("prophet").setLevel(logging.WARNING)
-logging.getLogger("cmdstanpy").setLevel(logging.WARNING)
+from sklearn.linear_model import LinearRegression
 
 HORIZON = 90  # days ahead
-
 df = pd.read_csv("data/history.csv", parse_dates=["date"])
 results = []
 
 for name, group in df.groupby("table_name"):
-    group = group.sort_values("date")
-    train = group[["date", "size_bytes"]].rename(columns={"date": "ds", "size_bytes": "y"})
+    group = group.sort_values("date").reset_index(drop=True)
+    n = len(group)
+    day = np.arange(n).reshape(-1, 1)
+    y = group["size_bytes"].values.astype(float)
 
-    m = Prophet(daily_seasonality=False, weekly_seasonality=False, yearly_seasonality=False)
-    m.fit(train)
+    lr = LinearRegression().fit(day, y)
+    sd = np.std(y - lr.predict(day))          # spread of the history around the trend
 
-    future = m.make_future_dataframe(periods=HORIZON)
-    fc = m.predict(future)
-    fc = fc[fc["ds"] > train["ds"].max()].copy()  # keep only future days
-    fc["table_name"] = name
-    fc["days_ahead"] = range(1, HORIZON + 1)
-    results.append(fc[["table_name", "ds", "days_ahead", "yhat", "yhat_lower", "yhat_upper"]])
+    fut_day = np.arange(n, n + HORIZON).reshape(-1, 1)
+    pred = lr.predict(fut_day)
+    lo, up = pred - 1.96 * sd, pred + 1.96 * sd
+    dates = pd.date_range(group["date"].max() + pd.Timedelta(days=1), periods=HORIZON)
 
-out = pd.concat(results).rename(columns={
-    "ds": "date", "yhat": "predicted", "yhat_lower": "lower", "yhat_upper": "upper",
-})
-for col in ["predicted", "lower", "upper"]:
-    out[col] = out[col].round(0).astype("int64")
+    results.append(pd.DataFrame({
+        "table_name": name,
+        "date": dates,
+        "days_ahead": np.arange(1, HORIZON + 1),
+        "predicted": np.round(np.maximum(pred, 0)).astype("int64"),
+        "lower": np.round(np.maximum(lo, 0)).astype("int64"),
+        "upper": np.round(np.maximum(up, 0)).astype("int64"),
+    }))
 
+out = pd.concat(results)
 out.to_csv("data/forecast.csv", index=False)
 print(f"Saved {len(out)} rows to data/forecast.csv")
 
-# quick look at the 30, 60, 90 day marks
 for name in out["table_name"].unique():
     rows = out[(out["table_name"] == name) & (out["days_ahead"].isin([30, 60, 90]))]
     for _, r in rows.iterrows():
-        print(f"{name} day +{r['days_ahead']}: {r['predicted']/1e9:.2f} GB (upper {r['upper']/1e9:.2f} GB)")
+        print(f"{name} day +{r['days_ahead']}: {r['predicted']/1e6:.1f} MB (upper {r['upper']/1e6:.1f} MB)")

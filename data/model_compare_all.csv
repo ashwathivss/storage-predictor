@@ -1,0 +1,4 @@
+table,Naive,LinearRegression,LightGBM,RandomForest,XGBoost
+customers,9.116,0.024,0.077,0.36,0.575
+logs,9.028,0.237,0.13,0.091,0.142
+orders,9.105,0.014,0.022,0.171,0.373

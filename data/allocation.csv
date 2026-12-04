@@ -1,0 +1,4 @@
+table_name,need_day90_MB,allocated_MB,shortfall_MB,weight
+customers,19.6,0,19.6,1
+logs,74.6,70,4.6,3
+orders,49.1,30,19.1,2

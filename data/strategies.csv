@@ -1,0 +1,5 @@
+strategy,allocated_MB,unused_MB,total_shortfall_MB,weighted_shortfall,monthly_cost_usd
+DP optimal,"{'customers': 0, 'logs': 70, 'orders': 30}",0,43.3,71.4,0.01
+Greedy by weight,"{'customers': 0, 'logs': 80, 'orders': 20}",0,48.7,77.8,0.01
+Proportional,"{'customers': 10, 'logs': 50, 'orders': 30}",10,53.3,121.4,0.009
+Equal split,"{'customers': 30, 'logs': 30, 'orders': 30}",10,63.6,171.8,0.009

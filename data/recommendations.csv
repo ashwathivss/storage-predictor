@@ -1,0 +1,4 @@
+table,current_MB,predicted_day90_MB,upper_day90_MB,recommendation,recommended_capacity_MB,extra_vs_80MB
+customers,13.1,19.6,19.6,Monitor,30,0
+logs,49.5,74.3,74.6,Increase capacity (limit in 52 days),100,20
+orders,32.7,49.1,49.1,Plan capacity,70,0

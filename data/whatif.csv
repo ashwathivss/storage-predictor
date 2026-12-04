@@ -1,0 +1,13 @@
+table_name,growth_multiplier,days_to_alert
+customers,1.0,702
+customers,1.5,468
+customers,2.0,351
+customers,3.0,234
+logs,1.0,53
+logs,1.5,35
+logs,2.0,26
+logs,3.0,18
+orders,1.0,172
+orders,1.5,115
+orders,2.0,86
+orders,3.0,57
